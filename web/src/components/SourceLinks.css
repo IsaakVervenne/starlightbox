@@ -1,0 +1,9 @@
+/* On a line of its own under the buttons of the settings window. */
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  flex-basis: 100%;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+}

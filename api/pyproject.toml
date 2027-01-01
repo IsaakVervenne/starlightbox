@@ -1,0 +1,37 @@
+[project]
+name = "constellation-api"
+dynamic = ["version"]
+description = "FastAPI service: login, snapshots, cells, thumbs, search, similar."
+requires-python = ">=3.12,<3.13"
+# Exact versions: this server guards private photos, so an upgrade is a reviewed change. Starlette is FastAPI's own
+# base and is used directly (responses, the ASGI types), so it is pinned here too. No python-multipart (the login form
+# is url-encoded and parsed with the standard library). psycopg for search and similar photos, at the builder's
+# version, so the lock gains no new package.
+dependencies = [
+    "argon2-cffi==25.1.0",
+    "constellation-core",
+    "fastapi==0.168.0",
+    "httpx==0.29.0",
+    "psycopg==3.3.10",
+    "starlette==1.10.0",
+    "uvicorn==0.56.0",
+]
+
+# Test-only: lets pytest and the deploy test scripts run on hosts without Debian's libpq5.
+# Container images build with --no-dev and install Debian's libpq5 instead (with /usr/share/doc/*/copyright).
+[dependency-groups]
+dev = ["psycopg-binary==3.3.10"]
+
+[project.scripts]
+constellation-api = "constellation_api.cli:main"
+
+[tool.uv.sources]
+constellation-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# The version of the app is in one place.
+[tool.hatch.version]
+path = "../core/src/constellation_core/__init__.py"

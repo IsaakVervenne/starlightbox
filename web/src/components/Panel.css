@@ -1,0 +1,217 @@
+/* Keep the dimension pair together, including in the settings window. */
+.ctl-seg {
+  display: flex;
+  align-items: center;
+}
+
+.ctl-seg .btn {
+  min-height: 28px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.ctl-seg .btn:first-child {
+  border-radius: var(--r-1) 0 0 var(--r-1);
+}
+
+.ctl-seg .btn:last-child {
+  border-radius: 0 var(--r-1) var(--r-1) 0;
+}
+
+.ctl-seg .btn:focus-visible {
+  z-index: 1;
+}
+
+.ctl .panel-head {
+  flex-wrap: wrap;
+  padding-right: var(--sp-5);
+}
+
+.ctl-head-tools {
+  display: flex;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+.ctl-body[hidden] {
+  display: none;
+}
+
+.ctl-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.ctl-note,
+.ctl-hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.ctl-group {
+  display: grid;
+  gap: var(--sp-4);
+  padding: 0 0 var(--sp-5);
+  border-bottom: 1px solid var(--c-divider);
+  margin-bottom: var(--sp-2);
+}
+
+.ctl-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.ctl-form {
+  min-height: 38px;
+  justify-content: flex-start;
+  font-weight: var(--fw-bold);
+}
+
+.ctl-form:not([aria-pressed='true']) svg {
+  color: var(--c-accent);
+}
+
+.ctl-key {
+  margin-left: auto;
+  color: var(--c-text-muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.ctl-form[aria-pressed='true'] .ctl-key {
+  color: inherit;
+}
+
+.ctl-field {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.ctl-label {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.ctl-choice {
+  grid-template-columns: minmax(0, 1fr) 53%;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* Leave room for "Fit with constellation" while keeping the panel fields aligned. */
+.ctl-body .ctl-choice, .ctl-choice:has(#set-order, #set-size) {
+  grid-template-columns: minmax(0, 1fr) 70%;
+}
+
+.ctl-choice:has(#set-fit) {
+  grid-template-columns: 1fr;
+}
+
+.ctl-select {
+  width: 100%;
+}
+
+.ctl-toggles {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.ctl-display, .ctl-display-more {
+  border-top: 1px solid var(--c-divider);
+  padding-top: var(--sp-4);
+}
+
+.ctl-display-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-h);
+  padding-inline: var(--sp-4);
+  font-weight: var(--fw-bold);
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--r-1);
+}
+
+.ctl-display-head::-webkit-details-marker {
+  display: none;
+}
+
+.ctl-display-head:hover {
+  background: var(--c-surface-hover);
+}
+
+.ctl-display-body, .ctl-display-more {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.ctl-display-body {
+  padding-top: var(--sp-4);
+}
+
+.ctl-range-head, .ctl-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.ctl-foot {
+  font-size: var(--fs-xs);
+  color: var(--c-text);
+}
+
+.ctl-fit {
+  font-size: var(--fs-xs);
+  min-height: 28px;
+}
+
+.ctl-value {
+  color: var(--c-accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+/* Paint the same track behind the native thumb in both engines. */
+.ctl-range {
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: linear-gradient(to right, var(--c-accent) var(--level), var(--c-border) var(--level)) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+
+.ctl-range:disabled {
+  background: linear-gradient(var(--c-text-disabled), var(--c-text-disabled)) center / 100% 3px no-repeat;
+  cursor: default;
+}
+
+.ctl-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--c-surface-sunk);
+  border-radius: 50%;
+  background: var(--c-on-fill);
+}
+
+.ctl-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--c-surface-sunk);
+  border-radius: 50%;
+  background: var(--c-on-fill);
+}
+
+@media (max-height: 1050px) {
+  .ctl-display .ctl-field {
+    gap: 0;
+  }
+}

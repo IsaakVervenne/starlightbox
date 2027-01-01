@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://starlightbox.invalid/specs/manifest.schema.json",
+  "title": "Starlightbox snapshot manifest, format 1",
+  "description": "manifest.json of one snapshot version. The prose and every rule a schema cannot express (offsets that follow from the counts, dictionary index bounds, file sizes) are in docs/specs/snapshot.md. Every object is closed: a new field is a new format number.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "builtAt", "builder", "counts", "fit", "strength", "files", "dictionaries"],
+  "properties": {
+    "format": {
+      "description": "Format number of the snapshot layout. A reader that does not know the number does not read the snapshot.",
+      "const": 1
+    },
+    "version": {
+      "description": "Snapshot version: the directory name. UTC build time plus 6 random hex digits.",
+      "$ref": "#/$defs/versionString"
+    },
+    "builtAt": {
+      "description": "UTC time the builder started writing this snapshot, whole seconds.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "builder": {
+      "description": "Version of the constellation-builder package that wrote the snapshot (for debugging only).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points", "waiting", "folded"],
+      "properties": {
+        "points": {
+          "description": "n: the number of points (stars) in every per-point section.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "waiting": {
+          "description": "Visible assets the filter would show but that have no smart_search row yet.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "folded": {
+          "description": "Assets folded into another star as exact copies (the rows of copies.bin).",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "fit": {
+      "description": "The layout and clustering fit the coordinates and constellations come from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "stars", "placed"],
+      "properties": {
+        "version": {
+          "description": "Fit version: the name of models/<fit-version>/.",
+          "$ref": "#/$defs/versionString"
+        },
+        "stars": {
+          "description": "Stars the full fit was computed on.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "placed": {
+          "description": "Stars of this snapshot placed incrementally (transform + approximate_predict) since that fit.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "strength": {
+      "description": "What the strength column of points.bin measures.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "description": "soft: hdbscan soft membership (all_points_membership_vectors / membership_vector); probabilities: hdbscan probabilities_ (approximate_predict for placed stars).",
+          "enum": ["soft", "probabilities"]
+        }
+      }
+    },
+    "files": {
+      "description": "Every data file of the snapshot besides manifest.json. The API serves exactly these names plus manifest.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points.bin", "people.bin", "ids.bin", "thumbhash.bin", "copies.bin", "captions.json.gz"],
+      "properties": {
+        "points.bin": {
+          "allOf": [{ "$ref": "#/$defs/binaryFile" }],
+          "properties": {
+            "sections": {
+              "prefixItems": [
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "umap2" }, "dtype": { "const": "float32" }, "components": { "const": 2 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "umap3" }, "dtype": { "const": "float32" }, "components": { "const": 3 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "lat" }, "dtype": { "const": "float32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "lon" }, "dtype": { "const": "float32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "aspect" }, "dtype": { "const": "float32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "date" }, "dtype": { "const": "int32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "thumbVersion" }, "dtype": { "const": "uint32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "primaryPerson" }, "dtype": { "const": "uint16" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "city" }, "dtype": { "const": "uint16" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "country" }, "dtype": { "const": "uint16" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "camera" }, "dtype": { "const": "uint16" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "constellation" }, "dtype": { "const": "uint16" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "strength" }, "dtype": { "const": "uint8" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "copies" }, "dtype": { "const": "uint8" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "flags" }, "dtype": { "const": "uint8" }, "components": { "const": 1 } } }
+              ],
+              "minItems": 15,
+              "items": false
+            }
+          }
+        },
+        "people.bin": {
+          "allOf": [{ "$ref": "#/$defs/binaryFile" }],
+          "properties": {
+            "sections": {
+              "prefixItems": [
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "offsets" }, "dtype": { "const": "uint32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "indices" }, "dtype": { "const": "uint16" }, "components": { "const": 1 } } }
+              ],
+              "minItems": 2,
+              "items": false
+            }
+          }
+        },
+        "ids.bin": {
+          "allOf": [{ "$ref": "#/$defs/binaryFile" }],
+          "properties": {
+            "sections": {
+              "prefixItems": [
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "ids" }, "dtype": { "const": "uint8" }, "components": { "const": 16 } } }
+              ],
+              "minItems": 1,
+              "items": false
+            }
+          }
+        },
+        "thumbhash.bin": {
+          "allOf": [{ "$ref": "#/$defs/binaryFile" }],
+          "properties": {
+            "sections": {
+              "prefixItems": [
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "offsets" }, "dtype": { "const": "uint32" }, "components": { "const": 1 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "bytes" }, "dtype": { "const": "uint8" }, "components": { "const": 1 } } }
+              ],
+              "minItems": 2,
+              "items": false
+            }
+          }
+        },
+        "copies.bin": {
+          "allOf": [{ "$ref": "#/$defs/binaryFile" }],
+          "properties": {
+            "sections": {
+              "prefixItems": [
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "folded" }, "dtype": { "const": "uint8" }, "components": { "const": 16 } } },
+                { "$ref": "#/$defs/section", "properties": { "name": { "const": "winner" }, "dtype": { "const": "uint32" }, "components": { "const": 1 } } }
+              ],
+              "minItems": 2,
+              "items": false
+            }
+          }
+        },
+        "captions.json.gz": { "$ref": "#/$defs/plainFile" }
+      }
+    },
+    "dictionaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constellations", "people", "cities", "countries", "cameras"],
+      "properties": {
+        "constellations": {
+          "type": "array",
+          "maxItems": 65534,
+          "items": { "$ref": "#/$defs/constellation" }
+        },
+        "people": {
+          "type": "array",
+          "maxItems": 65534,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "name"],
+            "properties": {
+              "key": {
+                "description": "p:<ownerId>:<personGroupId>, canonical lower-case UUIDs.",
+                "type": "string",
+                "pattern": "^p:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "name": { "description": "person.name, trimmed; null when Immich has none.", "$ref": "#/$defs/nameOrNull" }
+            }
+          }
+        },
+        "cities": { "$ref": "#/$defs/textDictionary", "items": { "properties": { "key": { "pattern": "^ci:[0-9a-f]{16}$" } } } },
+        "countries": { "$ref": "#/$defs/textDictionary", "items": { "properties": { "key": { "pattern": "^co:[0-9a-f]{16}$" } } } },
+        "cameras": { "$ref": "#/$defs/textDictionary", "items": { "properties": { "key": { "pattern": "^ca:[0-9a-f]{16}$" } } } }
+      }
+    }
+  },
+  "$defs": {
+    "versionString": {
+      "type": "string",
+      "pattern": "^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$"
+    },
+    "plainFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes", "sha256"],
+      "properties": {
+        "bytes": { "description": "File size in bytes.", "type": "integer", "minimum": 0 },
+        "sha256": { "description": "SHA-256 of the file as stored, lower-case hex.", "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "binaryFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes", "sha256", "sections"],
+      "properties": {
+        "bytes": { "description": "File size in bytes.", "type": "integer", "minimum": 0 },
+        "sha256": { "description": "SHA-256 of the file, lower-case hex.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "sections": { "type": "array" }
+      }
+    },
+    "section": {
+      "description": "One contiguous little-endian array in a binary file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "dtype", "components", "offset", "count"],
+      "properties": {
+        "name": { "type": "string" },
+        "dtype": { "enum": ["float32", "int32", "uint32", "uint16", "uint8"] },
+        "components": { "description": "Values per row (2 for umap2, 16 for a UUID).", "type": "integer", "minimum": 1 },
+        "offset": { "description": "Byte offset of the first value; a multiple of 8.", "type": "integer", "minimum": 0, "multipleOf": 8 },
+        "count": { "description": "Rows; the section holds count x components values.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "nameOrNull": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 200 },
+        { "type": "null" }
+      ]
+    },
+    "textDictionary": {
+      "description": "A dictionary whose key is a hash of Immich text fields (snapshot.md, Dictionary keys).",
+      "type": "array",
+      "maxItems": 65534,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "name"],
+        "properties": {
+          "key": { "type": "string" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
+    },
+    "constellation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "nameSource", "muted", "size", "centroid2", "centroid3"],
+      "properties": {
+        "key": {
+          "description": "k:<id>, the stable constellation id matched across refits (Jaccard >= 0.5). Never reused.",
+          "type": "string",
+          "pattern": "^k:[1-9][0-9]{0,9}$"
+        },
+        "name": { "description": "English name; null only when naming failed.", "$ref": "#/$defs/nameOrNull" },
+        "nameSource": {
+          "description": "Where the name came from; null exactly when name is null.",
+          "enum": ["ctfidf", "override", null]
+        },
+        "muted": { "description": "Set by the override file: shown faint, legend last.", "type": "boolean" },
+        "size": { "description": "Stars of this snapshot in the constellation.", "type": "integer", "minimum": 1 },
+        "centroid2": {
+          "description": "Mean umap2 position of its stars.",
+          "type": "array",
+          "prefixItems": [{ "type": "number" }, { "type": "number" }],
+          "minItems": 2,
+          "items": false
+        },
+        "centroid3": {
+          "description": "Mean umap3 position of its stars.",
+          "type": "array",
+          "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }],
+          "minItems": 3,
+          "items": false
+        }
+      },
+      "if": { "properties": { "name": { "type": "null" } } },
+      "then": { "properties": { "nameSource": { "const": null } } },
+      "else": { "properties": { "nameSource": { "enum": ["ctfidf", "override"] } } }
+    }
+  }
+}

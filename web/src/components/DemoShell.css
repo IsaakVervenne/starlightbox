@@ -1,0 +1,111 @@
+/* Only in the demo. */
+
+/* Always in view, on top of everything: at the bottom, between the two columns, as .shell-top is at the top. */
+.shell-overlay > .demo-label {
+  position: absolute;
+  left: calc(2 * var(--gutter) + var(--w-left));
+  right: calc(2 * var(--gutter) + var(--w-right));
+  bottom: var(--gutter);
+  width: fit-content;
+  margin-inline: auto;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3) var(--sp-6);
+  padding: var(--sp-4) var(--sp-6);
+  font-size: var(--fs-sm);
+  pointer-events: auto;
+}
+
+.shell[data-detail] .demo-label {
+  right: calc(var(--gutter) + var(--w-detail));
+}
+
+.demo-label label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--c-text-muted);
+}
+
+/* What only a server can answer: "Sign out", and how the map keeps up with Immich. */
+.settings-group:has(#set-session, #set-status) {
+  display: none;
+}
+
+/* The settings window is on top of everything, so it leaves the label its place at the bottom, and undimmed. */
+dialog.settings {
+  --label: 104px; /* two lines, on a narrow window */
+  bottom: var(--label);
+  max-height: calc(100vh - var(--label) - var(--gutter));
+}
+
+dialog.settings .settings-box {
+  max-height: calc(100vh - var(--label) - var(--gutter) - 2px);
+}
+
+dialog.settings::backdrop {
+  background: linear-gradient(to top, transparent 104px, color-mix(in srgb, var(--c-page) 72%, transparent) 104px);
+}
+
+/* The frame rate: it says something about the visitor's computer, and in a picture about ours. */
+.shell-left [data-fps] {
+  visibility: hidden;
+}
+
+/* A phone. The app itself has no such layout yet, but a link to a demo is mostly opened on one: the search box, the
+   panel under it (folded at first, lib/demoApi.js), the map, the label. No legend; a photo takes the whole width. */
+@media (max-width: 760px) {
+  .shell {
+    --gutter: 8px;
+    --w-detail: 100%;
+  }
+
+  .shell-top,
+  .shell[data-detail] .shell-top,
+  .shell-overlay > .demo-label,
+  .shell[data-detail] .demo-label {
+    left: var(--gutter);
+    right: var(--gutter);
+  }
+
+  .shell-top {
+    z-index: calc(var(--z-columns) + 1); /* its answer covers the head of the panel */
+  }
+
+  .shell .search-row .btn {
+    padding-inline: var(--sp-4);
+  }
+
+  .shell-left {
+    top: 72px;
+    bottom: 104px;
+    width: auto;
+    right: var(--gutter);
+  }
+
+  .shell-right {
+    display: none;
+  }
+
+  .shell-detail {
+    bottom: 96px;
+  }
+
+  .shell-overlay > .demo-label {
+    width: auto;
+  }
+
+  dialog.settings {
+    --label: 112px;
+  }
+
+  dialog.settings::backdrop {
+    background: linear-gradient(to top, transparent 112px, color-mix(in srgb, var(--c-page) 72%, transparent) 112px);
+  }
+
+  /* The opened photo has the whole width; the small card of the same photo would lie on top of it. */
+  .shell[data-detail] .tooltip {
+    display: none;
+  }
+}

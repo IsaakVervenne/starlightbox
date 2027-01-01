@@ -1,0 +1,45 @@
+/* The page before the first star map: the loading box of pages/Cloud.css with a few lines of text in it. */
+/* Without this the column grows with the longest line, and the box leaves a phone's screen. */
+.cloud-status:has(.first-minutes) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cloud-status-box.first-minutes[role='status'] {
+  flex-flow: column nowrap;
+  width: min(520px, 100%);
+  text-align: center;
+  pointer-events: auto; /* the command can be selected; the box around it lets the pointer through */
+}
+
+.first-minutes p {
+  margin: 0;
+}
+
+.first-text {
+  color: var(--c-text);
+}
+
+.first-text .badge {
+  margin-right: var(--sp-4);
+}
+
+.first-command {
+  max-width: 100%;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-1);
+  background: var(--c-surface-sunk);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.first-minutes .first-more {
+  white-space: normal; /* .num keeps a number on one line; this can be a list of tables */
+  overflow-wrap: anywhere;
+}
+
+.first-hint {
+  font-size: var(--fs-sm);
+}

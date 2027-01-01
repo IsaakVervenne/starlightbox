@@ -1,0 +1,171 @@
+/* The detail panel (components/DetailPanel.jsx). It fills the shell's detail column (Shell.css .shell-detail: opaque
+   --c-surface-raised, a divider on its left), so it draws no surface or border of its own. Head, body and foot are the
+   panel classes of styles/base.css: the head stays, the body scrolls with faded edges, and the actions follow
+   the details with their status line right under them. Pairs: styles/pairs/detail.js. */
+
+.detail {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--c-text);
+}
+
+/* The panel takes the focus when a photo opens (so Tab goes on from here); it is not a control, so no ring. Its
+   controls keep theirs. */
+.detail:focus-visible {
+  outline: none;
+}
+
+/* The close button: a square .btn. */
+.detail-close {
+  flex: none;
+  width: var(--control-h);
+  padding: 0;
+}
+
+/* As tall as its content, so the actions follow the details instead of sitting at the far bottom of a tall window;
+   past the column's height it shrinks and scrolls, and the actions stay in view. */
+.detail-body {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding-top: var(--sp-2);
+  padding-bottom: var(--sp-6);
+}
+
+/* The picture's box in the point's aspect ratio. The thumbhash lies under the preview that replaces it, so a preview
+   that is still loading shows the thumbhash, never an empty box, and the size never jumps. */
+.detail-frame {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--c-surface-sunk);
+  border-radius: var(--r-1);
+}
+
+.detail-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A video: a round button on its still; the player takes the same box after the click (VideoFrame in the .jsx). */
+.detail-play {
+  position: absolute;
+  inset: 0;
+  width: 64px;
+  height: 64px;
+  margin: auto;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* On the button's own surface: outside it, the ring would lie on whatever the picture shows. */
+.detail-play:focus-visible {
+  outline-offset: -6px;
+}
+
+.detail-player {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--c-page);
+}
+
+/* Inside, because the box cuts off what sticks out. */
+.detail-player:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The title line under the picture: the capture day. */
+.detail-date {
+  margin-top: var(--sp-3);
+  letter-spacing: -0.02em;
+  font-size: 20px;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A caption or a name has no spaces to break at only in odd data; it still stays inside the panel. */
+.detail-caption {
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  border-top: 1px solid var(--c-divider);
+  padding-top: var(--sp-5);
+  font-size: var(--fs-sm);
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+.detail-row dt {
+  color: var(--c-text-muted);
+}
+
+.detail-row dd {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* The foot: the two actions in a row, their status line right under them. */
+.detail-actions {
+  flex-direction: column;
+  align-items: stretch;
+  padding-block: var(--sp-6);
+}
+
+.detail-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+.detail-buttons .btn {
+  flex: 1 1 auto;
+  min-height: 38px;
+}
+
+/* A link that looks and acts like the other buttons. */
+.detail-buttons a.btn {
+  text-decoration: none;
+}
+
+.detail-status {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-status:empty {
+  display: none;
+}
+
+.detail-status[data-tone='error'] {
+  color: var(--c-error);
+}

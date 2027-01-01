@@ -1,0 +1,403 @@
+/* Base styles: the reset and one class per control, shared by the panel, legend, search box, tooltip and detail
+   panel. A component uses these classes instead of styling its own button or field, so every control
+   looks the same everywhere. Colours come from tokens.css only. */
+@import './tokens.css';
+@import './labels.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-color: var(--c-border) transparent;
+}
+
+/* The page never scrolls: panels scroll inside themselves (components/Shell.css). */
+body {
+  overflow: hidden;
+  background: var(--c-page);
+  color: var(--c-text);
+  font: var(--fs-md) / var(--lh-body) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* One ring for the keyboard, never after a click. The offset leaves a strip of the surface between ring and
+   control, so the ring also reads on a pressed control's light fill (tokens.test.js checks both). */
+:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+a {
+  color: var(--c-accent);
+  text-underline-offset: 2px;
+}
+
+.muted {
+  color: var(--c-text-muted);
+}
+
+/* Numbers that change or line up: counts, dates, sizes. */
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Read out by a screen reader, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Panel                                                                                      */
+/* ------------------------------------------------------------------------------------------ */
+
+/* Everything on top of the star field sits on a panel: text never sits on the bare canvas. A panel that can
+   grow past its slot puts its content in .panel-body, which scrolls and fades its edges (useScrollFade.js). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  background: var(--c-surface);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-2);
+  box-shadow: var(--panel-shadow);
+  pointer-events: auto;
+}
+
+.panel-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+}
+
+.panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--sp-6) var(--sp-5);
+  scrollbar-width: thin;
+}
+
+.panel-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  border-top: 1px solid var(--c-divider);
+}
+
+/* A scrolling box fades out at the edge where more is hidden (components/useScrollFade.js sets the attributes). */
+[data-fade-end] {
+  mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - var(--fade)), transparent);
+}
+
+[data-fade-start] {
+  mask-image: linear-gradient(to bottom, transparent, var(--mask-solid) var(--fade));
+}
+
+[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--mask-solid) var(--fade),
+    var(--mask-solid) calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+.panel-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.025em;
+  line-height: var(--lh-tight);
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Button                                                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+/* aria-pressed="true" is the "on" state of a button that toggles (a form, a segment). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  min-height: var(--control-h);
+  padding: 0 10px;
+  background: var(--c-surface-raised);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-1);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--c-border-strong);
+  background: var(--c-surface-hover);
+}
+
+/* After the hover rule, and as specific, so a hovered "on" button keeps its light fill: the hover surface under
+   --c-on-text would be dark text on a dark fill. */
+.btn-primary:not(:disabled),
+.btn-primary:hover:not(:disabled),
+.btn[aria-pressed='true'],
+.btn[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--c-on-fill);
+  border-color: var(--c-on-fill);
+  color: var(--c-on-text);
+}
+
+.btn:disabled {
+  border-color: var(--c-text-disabled);
+  color: var(--c-text-disabled);
+  cursor: default;
+}
+
+/* Icon buttons use their glyph as the control boundary. */
+.btn-icon {
+  flex: none;
+  width: var(--control-h);
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--c-text-muted);
+}
+
+.btn-icon:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--c-text);
+}
+
+.mark {
+  color: var(--c-accent);
+}
+
+.panel-title,
+.icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.panel-title > svg,
+.icon-label > svg {
+  flex: none;
+  color: var(--c-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .field, .select, .toggle-track {
+    transition: background-color 120ms, border-color 120ms;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Toggle: <button role="switch" aria-checked> with a .toggle-track holding a .toggle-knob     */
+/* ------------------------------------------------------------------------------------------ */
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 26px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle-track {
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 19px;
+  background: var(--c-surface-sunk);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c-text-muted);
+}
+
+.toggle:hover:not(:disabled) .toggle-track {
+  border-color: var(--c-border-strong);
+}
+
+.toggle[aria-checked='true'] .toggle-track {
+  background: var(--c-on-fill);
+  border-color: var(--c-on-fill);
+}
+
+.toggle[aria-checked='true'] .toggle-knob {
+  transform: translateX(15px);
+  background: var(--c-on-text);
+}
+
+.toggle:disabled {
+  color: var(--c-text-disabled);
+  cursor: default;
+}
+
+.toggle:disabled .toggle-track {
+  border-color: var(--c-text-disabled);
+  background: transparent;
+}
+
+.toggle:disabled .toggle-knob {
+  background: var(--c-text-disabled);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle-knob {
+    transition: transform 0.15s;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Select and text field                                                                      */
+/* ------------------------------------------------------------------------------------------ */
+
+.select,
+.field {
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-4);
+  background-color: var(--c-surface-sunk);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-1);
+  font-size: var(--fs-sm);
+}
+
+/* The arrow is drawn with two gradients, so it takes its colour from a token like everything else. */
+.select {
+  appearance: none;
+  padding-right: 26px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--c-text-muted) 50%),
+    linear-gradient(135deg, var(--c-text-muted) 50%, transparent 50%);
+  background-position:
+    right 13px center,
+    right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.select:hover:not(:disabled),
+.field:hover:not(:disabled) {
+  border-color: var(--c-border-strong);
+}
+
+.field::placeholder {
+  color: var(--c-text-muted);
+  opacity: 1;
+}
+
+.select:disabled,
+.field:disabled {
+  border-color: var(--c-text-disabled);
+  color: var(--c-text-disabled);
+  cursor: default;
+}
+
+/* Also on hover: the red border is the cue that ties the field to its error text. */
+.field[aria-invalid='true'],
+.field[aria-invalid='true']:hover:not(:disabled) {
+  border-color: var(--c-error);
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Badge                                                                                      */
+/* ------------------------------------------------------------------------------------------ */
+
+/* A count or a short status. data-tone="error" or "warning" colours it; the text says what it means. */
+.badge {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 7px;
+  background: var(--c-on-fill);
+  color: var(--c-on-text);
+  border-radius: var(--r-1);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge[data-tone='error'] {
+  background: var(--c-error);
+}
+
+.badge[data-tone='warning'] {
+  background: var(--c-warning);
+}

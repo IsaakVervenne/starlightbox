@@ -1,0 +1,63 @@
+# Put this file and starlightbox.env next to Immich's docker-compose.yml. Docker Compose reads both YAML files
+# together. See docs/install.md for the installation steps.
+#
+#   docker compose run --rm --no-deps starlightbox-setup      once: makes a database user that can only read
+#   docker compose up -d --no-deps starlightbox               then open http://127.0.0.1:2290
+#   docker compose run --rm --no-deps starlightbox-setup --undo      takes the database user away again
+#
+# `docker compose pull`, the first half of every Immich update, gets the newest version of this app too.
+#
+# These lines belong in Immich's own .env, next to the settings of Immich, and none of them is required:
+#
+#   STARLIGHTBOX_ADDRESS=192.0.2.10       this computer's address in your home network, to open the app from other
+#                                          devices. Without it only this computer can. Not 0.0.0.0: the links to
+#                                          Immich use it too. Put square brackets around an IPv6 address: [2001:db8::1]
+#   IMMICH_PUBLIC_URL=https://…            the address of Immich in your browser, for the links to it. Without it: the
+#                                          address above with port 2283
+#   STARLIGHTBOX_IMAGE=…                  another image or version
+
+services:
+  starlightbox:
+    image: &image ${STARLIGHTBOX_IMAGE:-${CONSTELLATION_IMAGE:-ghcr.io/isaakvervenne/starlightbox:0.1}}
+    restart: unless-stopped
+    init: true
+    depends_on: [database, immich-server]
+    env_file: [starlightbox.env]
+    environment: &database
+      PGHOST: ${DB_HOSTNAME:-database}
+      PGPORT: ${DB_PORT:-5432}
+      PGDATABASE: ${DB_DATABASE_NAME:-immich}
+      IMMICH_PUBLIC_URL: ${IMMICH_PUBLIC_URL:-http://${STARLIGHTBOX_ADDRESS:-${CONSTELLATION_ADDRESS:-127.0.0.1}}:2283}
+    ports: ["${STARLIGHTBOX_ADDRESS:-${CONSTELLATION_ADDRESS:-127.0.0.1}}:2290:2290"]
+    volumes: ["starlightbox:/data"]
+    # An ordinary user (10001), no rights, and only /data can be written. It never sees Immich's own password.
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # The web app answers. Whether there is a map yet is on the page itself.
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:2290/login', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+
+  # Runs only when you ask for it, with Immich's own database user from Immich's .env, and ends.
+  starlightbox-setup:
+    image: *image
+    profiles: [starlightbox-setup]
+    restart: "no"
+    entrypoint: [starlightbox, setup-db]
+    depends_on: [database]
+    env_file: [starlightbox.env]
+    environment:
+      <<: *database
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  starlightbox:

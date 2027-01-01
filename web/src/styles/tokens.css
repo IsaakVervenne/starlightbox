@@ -1,0 +1,85 @@
+/* Design tokens of the star map: the only place a colour is written down.
+   One theme, dark: the stars are additive light on black, so a light theme would need a second scene look.
+
+   Contrast: web/src/styles/tokens.test.js reads every `--c-*` value below and checks the pairs in
+   web/src/styles/pairs/*.js. A translucent surface is checked over the page black and over a white star (the worst
+   case: bloom makes cluster cores white, and labels sit right there), so a pair holds wherever the panel floats.
+   A later slice adds its pairs in a pairs file of its own; it does not add a base token here.
+
+   Cool ink surfaces keep the controls distinct from the additive colours of the stars. */
+:root {
+  /* Surfaces */
+  --c-page: #000000; /* the stage behind the canvas; also <meta name="theme-color"> in index.html */
+  --c-surface: rgba(16, 19, 30, 0.96); /* panels over the star field: top bar, left panel, legend, notices */
+  --c-surface-raised: #161926; /* opaque: tooltip, detail panel, pop-overs */
+  --c-surface-sunk: #0d101b; /* inside a control: text field, select */
+  --c-surface-hover: #222635; /* a hovered row or control */
+  --c-label-bg: rgba(5, 7, 16, 0.87); /* behind a cluster label on the canvas */
+
+  /* Text */
+  --c-text: #f2f4fc;
+  --c-text-muted: #adb6cc; /* secondary text, placeholders, the knob of an off toggle */
+  --c-text-disabled: #6d748a; /* text and border of a disabled control: about 3.5:1, still a control */
+  --c-label-guide: #c6cce2; /* guide labels on the canvas: years, months, axis ticks */
+
+  /* Lines */
+  --c-divider: #313748; /* decorative only: panel edges and separators, never the only cue for a control */
+  --c-border: #6e7890; /* fields, selects, toggles, buttons: >= 3:1 on every surface */
+  --c-border-strong: #a2afcc; /* the same on hover */
+  --c-focus: #765ed8; /* focus ring: >= 3:1 on every surface and on the "on" fill */
+
+  /* What is on */
+  --c-on-fill: #d2cdff; /* a pressed button, an on toggle, a badge */
+  --c-on-text: #13112b; /* text on --c-on-fill */
+
+  /* Meaning */
+  --c-accent: #bcb2ff; /* links, counts on labels */
+  --c-error: #ff8f9f;
+  --c-warning: #ffc46b;
+
+  /* Only the alpha of a mask counts; this is not a colour anyone sees. */
+  --mask-solid: #000;
+
+  /* Type: system fonts only, nothing bundled or fetched (AGENTS.md, Limits: no requests to other sites). Nothing under 12 px. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-xs: 12px; /* labels on the canvas, hints, badges, legend rows */
+  --fs-sm: 13px; /* controls and rows */
+  --fs-md: 14px; /* body */
+  --fs-lg: 16px; /* panel titles */
+  --fs-xl: 18px; /* the detail panel's title */
+  --fs-2xl: 24px; /* large figures */
+  --lh-tight: 1.2;
+  --lh-body: 1.4;
+  --fw-bold: 600;
+
+  /* Spacing */
+  --sp-1: 2px;
+  --sp-2: 4px;
+  --sp-3: 6px;
+  --sp-4: 8px;
+  --sp-5: 12px;
+  --sp-6: 16px;
+  --sp-7: 24px;
+
+  /* Controls and floating surfaces */
+  --r-1: 7px;
+  --r-2: 12px;
+
+  --panel-shadow: 0 10px 32px color-mix(in srgb, var(--c-page) 36%, transparent);
+
+  /* Sizes */
+  --control-h: 32px;
+  --gutter: 16px; /* between the window edge, the columns and the top bar */
+  --w-left: 340px; /* panel */
+  --w-right: 308px; /* legend */
+  --w-detail: 416px; /* detail panel, covers the legend while open */
+  --w-top: 580px; /* the search box at most */
+  --fade: 16px; /* height of the faded edge of a scrolling panel */
+
+  /* Layers of the shell, bottom to top */
+  --z-canvas: 0;
+  --z-labels: 5; /* cluster and guide labels: under the panels, so a stale blocked box hides a label */
+  --z-columns: 10; /* top bar, right column, left column with its notices */
+  --z-detail: 20; /* covers the right column while open */
+  --z-overlay: 30; /* the tooltip: above everything, so it is never hidden */
+}

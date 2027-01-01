@@ -1,0 +1,72 @@
+/* The hover card (components/Tooltip.jsx). An opaque raised surface (tokens.css: "opaque: tooltip"), so its text never
+   depends on what star lies under it; a fine edge separates it from bright photos. Tooltip.jsx places it with a
+   transform from the top-left corner of the overlay slot; it never takes the pointer. Pairs: styles/pairs/tooltip.js. */
+
+.tooltip {
+  --tooltip-frame: 240px; /* the picture's longer side: FRAME in Tooltip.jsx */
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--tooltip-frame) + 2 * var(--sp-5) + 2px);
+  padding: var(--sp-5);
+  background: var(--c-surface-raised);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-2);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--c-page) 60%, transparent);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  pointer-events: none;
+}
+
+/* The picture's box in the point's aspect ratio. The thumbhash lies under the cell or thumbnail that replaces it, so
+   a picture that is still decoding shows the thumbhash, never an empty box, and the size never jumps. */
+.tooltip-frame {
+  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--c-surface-sunk);
+  border-radius: var(--r-1);
+}
+
+.tooltip-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tooltip-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+/* A caption or a name has no spaces to break at only in odd data; it still stays inside the card. */
+.tooltip-caption,
+.tooltip-people,
+.tooltip-text > .muted {
+  overflow-wrap: anywhere;
+}
+
+.tooltip-caption {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-md);
+}
+
+.tooltip-text .num {
+  color: var(--c-accent);
+  font-weight: var(--fw-bold);
+}
+
+.tooltip-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}

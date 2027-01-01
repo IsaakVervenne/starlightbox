@@ -1,0 +1,209 @@
+/* The legend (components/Legend.jsx), in the shell's right column. Controls, panel, title and focus ring
+   come from styles/base.css; this file only lays out the rows and the people section. Colours are tokens; the swatch
+   takes its data colour from palette.js through --swatch (set inline per row). Every pair is in
+   styles/pairs/legend.js. */
+
+/* As tall as its rows need, up to the column: then the rows scroll inside it (base .panel caps it at 100 %). */
+.legend {
+  width: 100%;
+}
+
+.legend-tools {
+  flex: none;
+  display: grid;
+  gap: var(--sp-3);
+  position: relative;
+  padding: 0 var(--sp-6) var(--sp-4);
+}
+
+.legend-tools[hidden],
+.legend-list[hidden] {
+  display: none;
+}
+
+/* Folded in as a whole: the head alone, with the panel's bottom padding under it. */
+.legend[data-collapsed] > .panel-head {
+  padding-bottom: var(--sp-5);
+}
+
+/* "Show all" and the fold button side by side at the right of the head. */
+.legend-head-tools .btn {
+  font-size: var(--fs-xs);
+  padding-inline: var(--sp-3);
+}
+
+.legend-head-tools {
+  display: flex;
+  flex: none;
+  gap: var(--sp-2);
+}
+
+.legend-tools > svg {
+  position: absolute;
+  left: 26px;
+  top: calc((var(--control-h) - 15px) / 2);
+  color: var(--c-text-muted);
+  pointer-events: none;
+}
+
+.legend-tools .field {
+  padding-left: 32px;
+  width: 100%;
+}
+
+.legend-hint {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  color: var(--c-text-muted);
+}
+
+/* "Shift-click" stays on one line instead of breaking after its hyphen. */
+.legend-nowrap {
+  white-space: nowrap;
+}
+
+/* The rows scroll here, with a faded edge where more rows hide (useScrollFade.js and base.css). */
+.legend-list {
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow: auto;
+  padding: 0 var(--sp-4) var(--sp-4);
+  scrollbar-width: thin;
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: 5px var(--sp-4);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-1);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  text-align: left;
+  cursor: pointer;
+  /* Shift-click is a gesture here; it must not select the text of the rows in between. */
+  user-select: none;
+}
+
+.legend-row:hover {
+  background: var(--c-surface-hover);
+}
+
+/* Inside the row: the list scrolls, and a ring outside the row would be cut off at its edges. */
+.legend-row:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A dot of the star's colour with a ring of a token colour, so it stands out from the panel whatever the colour
+   (a muted grey is dark): the ring carries the 3:1. A hidden value keeps only the ring. */
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  /* Keep the swatch centred on the first line when a name wraps. */
+  margin-top: calc((var(--fs-sm) * 1.4 - 10px) / 2);
+  background: var(--swatch);
+  border: 1px solid var(--c-text-muted);
+  border-radius: 50%;
+}
+
+/* A long name wraps inside the column instead of widening it (a constellation name can be long and have no space). */
+.legend-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.legend-count {
+  color: var(--c-text-muted);
+}
+
+/* Faint: a "nothing" value, "Other", a muted constellation; and a value with no photo of the picked person. A token
+   colour, never opacity (the text keeps 4.5:1). */
+.legend-row[data-muted] .legend-name,
+.legend-row[data-zero] .legend-name {
+  color: var(--c-text-muted);
+}
+
+/* Hidden: struck through, the dot hollow; aria-pressed="false" says it to a screen reader. */
+.legend-row[data-off] .legend-name {
+  color: var(--c-text-muted);
+  text-decoration: line-through;
+}
+
+.legend-row[data-off] .legend-swatch {
+  background: transparent;
+}
+
+.legend-empty {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+
+/* ---- People: a short list under the values, about a third of the window at most. It keeps its height and the
+   values above give way, so a long legend never squeezes it down to a row or two. ---- */
+
+.legend-people {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(320px, 32vh);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-divider);
+}
+
+.legend-people-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-6) var(--sp-4);
+}
+
+/* Folded in: the head alone, with the panel's bottom padding under it. */
+.legend-people[data-collapsed] .legend-people-head {
+  padding-bottom: var(--sp-5);
+}
+
+.legend-subtitle {
+  flex: none;
+  margin: 0;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.025em;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+
+.legend-people .legend-list {
+  min-height: 72px;
+}
+
+.legend-person {
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+}
+
+.legend-person > svg {
+  align-self: center;
+  visibility: hidden;
+}
+
+.legend-person[aria-pressed='true'] > svg {
+  visibility: visible;
+}
+
+.legend-person[aria-pressed='true'] {
+  background: var(--c-surface-hover);
+}
+
+.legend-person[aria-pressed='true'],
+.legend-person[aria-pressed='true'] .legend-name,
+.legend-person[aria-pressed='true'] .legend-count {
+  color: var(--c-accent);
+  font-weight: var(--fw-bold);
+}

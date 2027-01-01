@@ -1,0 +1,188 @@
+/* The settings window (components/Settings.jsx). Controls, the head, the foot and the sliders come from
+   styles/base.css and components/Panel.css; this file lays out the window and its columns. Colours are tokens
+   (pairs in styles/pairs/settings.js). */
+
+/* Opaque, like the detail panel: the window holds a form, not a view of the stars. The shell's overlay lets the pointer
+   through (Shell.css), so the window takes it back. */
+.settings {
+  /* Three columns side by side where they fit. */
+  width: min(1180px, calc(100vw - 2 * var(--gutter)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--gutter));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--c-surface-raised);
+  color: var(--c-text);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-2);
+  box-shadow: var(--panel-shadow);
+  pointer-events: auto;
+}
+
+/* The stars stay visible behind, darkened, so it is clear the window sits over the page. */
+.settings::backdrop {
+  background: color-mix(in srgb, var(--c-page) 72%, transparent);
+}
+
+.settings-box {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2 * var(--gutter) - 2px);
+}
+
+/* Switching to a short source list must not move the navigation under the pointer. */
+.settings-box:has(.settings-nav) {
+  height: 764px;
+}
+
+.settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-6) var(--sp-7) var(--sp-7);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  scrollbar-width: thin;
+}
+
+.settings-head {
+  padding: var(--sp-6) var(--sp-7);
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.settings-head .panel-title {
+  font-size: 20px;
+}
+
+.settings-nav {
+  display: flex;
+  gap: var(--sp-3);
+  margin-left: var(--sp-5);
+  margin-right: auto;
+}
+
+.settings-foot[hidden] {
+  display: none;
+}
+
+/* The intro, and the language at the end of its line; under each other in a narrow window. */
+.settings-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-7);
+  margin-bottom: var(--sp-4);
+}
+
+.settings-top .ctl-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.settings-intro {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* The groups side by side; one under the other in a narrow window. */
+.settings-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--sp-6) var(--sp-7);
+  align-items: start;
+}
+
+.settings-stack {
+  display: grid;
+  gap: var(--sp-7);
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.settings-subtitle {
+  padding-bottom: var(--sp-5);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--c-divider);
+  font-size: var(--fs-lg);
+  letter-spacing: -0.02em;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+
+/* One form's start values: its name and 3D/2D on one line, its axes under them. */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-divider);
+}
+
+.settings-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.settings-form-name {
+  font-weight: var(--fw-bold);
+}
+
+.settings-foot {
+  padding: var(--sp-6) var(--sp-7);
+}
+
+.settings-status {
+  flex: 1 1 200px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+  text-align: right;
+}
+
+/* "Search": a line on when it applies, and each strength slider under its switch. */
+.settings-hint {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.settings-sub {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Switched off: the slider stays where it is, in the disabled colour like a disabled switch, so the window does not
+   jump. */
+.settings-sub:disabled .ctl-label,
+.settings-sub:disabled .ctl-value {
+  color: var(--c-text-disabled);
+}
+
+.settings-sub:disabled .ctl-range::-webkit-slider-thumb {
+  background: var(--c-text-disabled);
+}
+
+.settings-sub:disabled .ctl-range::-moz-range-thumb {
+  background: var(--c-text-disabled);
+}
+
+/* "Sign out": as wide as its text, with the reason under it when the session could not end. */
+.settings-logout {
+  align-self: flex-start;
+}
+
+.settings-error {
+  color: var(--c-error);
+  scroll-margin-bottom: var(--sp-6);
+  font-size: var(--fs-sm);
+}

@@ -1,0 +1,8 @@
+# The names that can still change, in one place. Every other file in this repository that has one of them must have the same
+# one: tests/test_docs.py finds the ones that differ and says what to write there.
+
+repository = "https://github.com/IsaakVervenne/starlightbox"
+image = "ghcr.io/isaakvervenne/starlightbox"
+# The tag that people install. It gets every 0.1.x.
+tag = "0.1"
+demo = "https://isaakvervenne.github.io/starlightbox/"

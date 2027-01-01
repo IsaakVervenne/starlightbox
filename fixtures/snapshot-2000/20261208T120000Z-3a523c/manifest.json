@@ -1,0 +1,725 @@
+{
+  "format": 1,
+  "version": "20261208T120000Z-3a523c",
+  "builtAt": "2026-12-08T12:00:00Z",
+  "builder": "fixture",
+  "counts": {
+    "points": 2000,
+    "waiting": 37,
+    "folded": 461
+  },
+  "fit": {
+    "version": "20261201T090000Z-d13eb2",
+    "stars": 1950,
+    "placed": 50
+  },
+  "strength": {
+    "source": "soft"
+  },
+  "files": {
+    "points.bin": {
+      "bytes": 106000,
+      "sha256": "2d9a4c1326c9f7c01a367f15239cfe74d28537c80b2d78a4cd4ee5378b6dd634",
+      "sections": [
+        {
+          "name": "umap2",
+          "dtype": "float32",
+          "components": 2,
+          "offset": 0,
+          "count": 2000
+        },
+        {
+          "name": "umap3",
+          "dtype": "float32",
+          "components": 3,
+          "offset": 16000,
+          "count": 2000
+        },
+        {
+          "name": "lat",
+          "dtype": "float32",
+          "components": 1,
+          "offset": 40000,
+          "count": 2000
+        },
+        {
+          "name": "lon",
+          "dtype": "float32",
+          "components": 1,
+          "offset": 48000,
+          "count": 2000
+        },
+        {
+          "name": "aspect",
+          "dtype": "float32",
+          "components": 1,
+          "offset": 56000,
+          "count": 2000
+        },
+        {
+          "name": "date",
+          "dtype": "int32",
+          "components": 1,
+          "offset": 64000,
+          "count": 2000
+        },
+        {
+          "name": "thumbVersion",
+          "dtype": "uint32",
+          "components": 1,
+          "offset": 72000,
+          "count": 2000
+        },
+        {
+          "name": "primaryPerson",
+          "dtype": "uint16",
+          "components": 1,
+          "offset": 80000,
+          "count": 2000
+        },
+        {
+          "name": "city",
+          "dtype": "uint16",
+          "components": 1,
+          "offset": 84000,
+          "count": 2000
+        },
+        {
+          "name": "country",
+          "dtype": "uint16",
+          "components": 1,
+          "offset": 88000,
+          "count": 2000
+        },
+        {
+          "name": "camera",
+          "dtype": "uint16",
+          "components": 1,
+          "offset": 92000,
+          "count": 2000
+        },
+        {
+          "name": "constellation",
+          "dtype": "uint16",
+          "components": 1,
+          "offset": 96000,
+          "count": 2000
+        },
+        {
+          "name": "strength",
+          "dtype": "uint8",
+          "components": 1,
+          "offset": 100000,
+          "count": 2000
+        },
+        {
+          "name": "copies",
+          "dtype": "uint8",
+          "components": 1,
+          "offset": 102000,
+          "count": 2000
+        },
+        {
+          "name": "flags",
+          "dtype": "uint8",
+          "components": 1,
+          "offset": 104000,
+          "count": 2000
+        }
+      ]
+    },
+    "people.bin": {
+      "bytes": 11974,
+      "sha256": "ab423f582fc23e1579422bec618caa3b921761a2f4061e500d412ef60fedbdf7",
+      "sections": [
+        {
+          "name": "offsets",
+          "dtype": "uint32",
+          "components": 1,
+          "offset": 0,
+          "count": 2001
+        },
+        {
+          "name": "indices",
+          "dtype": "uint16",
+          "components": 1,
+          "offset": 8008,
+          "count": 1983
+        }
+      ]
+    },
+    "ids.bin": {
+      "bytes": 32000,
+      "sha256": "5afdd3e13b3d764081ed6d014c9aa303084279a6ed74fa055ac6f5e03f4ee86e",
+      "sections": [
+        {
+          "name": "ids",
+          "dtype": "uint8",
+          "components": 16,
+          "offset": 0,
+          "count": 2000
+        }
+      ]
+    },
+    "thumbhash.bin": {
+      "bytes": 48835,
+      "sha256": "209e72c4d87fbd7ddc1beeaa92cbf470fce3558e5d432a690067ce191b2e2c39",
+      "sections": [
+        {
+          "name": "offsets",
+          "dtype": "uint32",
+          "components": 1,
+          "offset": 0,
+          "count": 2001
+        },
+        {
+          "name": "bytes",
+          "dtype": "uint8",
+          "components": 1,
+          "offset": 8008,
+          "count": 40827
+        }
+      ]
+    },
+    "copies.bin": {
+      "bytes": 9220,
+      "sha256": "a01122bf6fe9d82c62fa8ef99ac85223f3cc5075dc534b5abd0c7e5025f281da",
+      "sections": [
+        {
+          "name": "folded",
+          "dtype": "uint8",
+          "components": 16,
+          "offset": 0,
+          "count": 461
+        },
+        {
+          "name": "winner",
+          "dtype": "uint32",
+          "components": 1,
+          "offset": 7376,
+          "count": 461
+        }
+      ]
+    },
+    "captions.json.gz": {
+      "bytes": 11715,
+      "sha256": "edfd83d7d41d70a82bfd9eb075ba2d28f53674858f1e993379e0d7383e75c4e2"
+    }
+  },
+  "dictionaries": {
+    "constellations": [
+      {
+        "key": "k:1",
+        "name": "dog & beach",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 126,
+        "centroid2": [
+          0.0628903737099516,
+          -7.775360220954532
+        ],
+        "centroid3": [
+          -0.7329953276212253,
+          -7.600723028182983,
+          0.6902022345198525
+        ]
+      },
+      {
+        "key": "k:2",
+        "name": "snow & mountain",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 142,
+        "centroid2": [
+          -1.1174197936771622,
+          7.139168541196367
+        ],
+        "centroid3": [
+          -4.803387912226395,
+          7.006226727660273,
+          -2.542802613385966
+        ]
+      },
+      {
+        "key": "k:3",
+        "name": "cake & candles",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 215,
+        "centroid2": [
+          9.598784779393396,
+          2.747740620236064
+        ],
+        "centroid3": [
+          -9.194505137066509,
+          6.144261304722276,
+          -2.205526896964672
+        ]
+      },
+      {
+        "key": "k:5",
+        "name": null,
+        "nameSource": null,
+        "muted": false,
+        "size": 166,
+        "centroid2": [
+          -2.7590278767677674,
+          -7.108176397990031
+        ],
+        "centroid3": [
+          6.724774616310396,
+          -8.192034520298602,
+          2.380413009459714
+        ]
+      },
+      {
+        "key": "k:6",
+        "name": "bicycle & street",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 116,
+        "centroid2": [
+          -2.0712096639748276,
+          3.6141815473293435
+        ],
+        "centroid3": [
+          -4.127338719779048,
+          -8.44586890319298,
+          4.107721963833118
+        ]
+      },
+      {
+        "key": "k:8",
+        "name": "cat & sofa",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 103,
+        "centroid2": [
+          3.095116886120398,
+          -6.628285347836689
+        ],
+        "centroid3": [
+          9.42800320004954,
+          8.272269165631636,
+          -3.131192265205013
+        ]
+      },
+      {
+        "key": "k:9",
+        "name": "Forest walks",
+        "nameSource": "override",
+        "muted": false,
+        "size": 102,
+        "centroid2": [
+          -9.59517177880979,
+          2.205076225832397
+        ],
+        "centroid3": [
+          -7.248260147431317,
+          4.618270757151585,
+          -0.29573164379005046
+        ]
+      },
+      {
+        "key": "k:10",
+        "name": "plate & pasta",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 173,
+        "centroid2": [
+          4.160884082661888,
+          1.3388882854770374
+        ],
+        "centroid3": [
+          5.3783096550517,
+          6.4881502658645545,
+          1.0445079289409036
+        ]
+      },
+      {
+        "key": "k:12",
+        "name": "Failed photos",
+        "nameSource": "override",
+        "muted": true,
+        "size": 126,
+        "centroid2": [
+          1.8684797443094707,
+          -3.416050706590925
+        ],
+        "centroid3": [
+          -7.401730317918081,
+          -8.13711704905071,
+          3.6272872175489153
+        ]
+      },
+      {
+        "key": "k:13",
+        "name": "garden & flowers",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 68,
+        "centroid2": [
+          -5.9100530498168045,
+          -1.459692120552063
+        ],
+        "centroid3": [
+          -3.70098081406425,
+          2.4287960581919728,
+          0.35016666069243324
+        ]
+      },
+      {
+        "key": "k:14",
+        "name": "train & station",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 230,
+        "centroid2": [
+          7.202176461012467,
+          -1.3090272963047027
+        ],
+        "centroid3": [
+          -2.7861225962638856,
+          3.0027505491090856,
+          2.423320468094038
+        ]
+      },
+      {
+        "key": "k:17",
+        "name": "lake & swans",
+        "nameSource": "ctfidf",
+        "muted": false,
+        "size": 179,
+        "centroid2": [
+          8.51284290558799,
+          -3.7164086869309068
+        ],
+        "centroid3": [
+          7.733981907700693,
+          9.650625740349625,
+          4.827158890622954
+        ]
+      }
+    ],
+    "people": [
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:090a0e01-c879-4571-b4a3-f4510ebbe4d0",
+        "name": "Person 6"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:097866f3-317d-44e7-bd97-c6496083044b",
+        "name": null
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:0d3027db-8cc8-4432-9c1b-c99a8e9d7dcb",
+        "name": "Person 36"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:1776a2b8-3748-4279-8baf-4fc4f350eed8",
+        "name": null
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:199a543c-40c8-41dc-bd17-6ac0d0167681",
+        "name": "Person 30"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:19b06963-97ba-4876-becc-e65aeb32c0a6",
+        "name": "Person 20"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:1e90983f-c8a7-4600-9ea1-87d71b6cb0b3",
+        "name": "Person 18"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:299e2a64-05fb-4adf-a4b4-aca86a8d9c97",
+        "name": "Person 22"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:2a4319db-d052-4f5e-aa19-fcf9e46faa23",
+        "name": "Person 32"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:2d794610-795c-4ad3-9074-5cc115f2cd71",
+        "name": "Person 10"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:44732494-3126-49c3-b9d8-249e215b8892",
+        "name": "Person 2"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:7f8cb6d1-b5c3-48e9-bb34-ccc515f54a5c",
+        "name": "Person 4"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:8899230b-2db4-4b47-8c8b-a3e32e99777f",
+        "name": "Person 12"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:8acac024-49da-4bd7-a66e-99915ea1a3d7",
+        "name": "Person 16"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:91691c4d-09f7-4636-ad17-abfb193e1ff7",
+        "name": "Person 14"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:bee92b87-a3b7-4164-a5ca-3c30d46f0ee2",
+        "name": null
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:dc3260fd-c281-4017-90c6-8e935cdff86d",
+        "name": "Person 8"
+      },
+      {
+        "key": "p:045f21da-1563-43d8-9463-75dce47682e6:f1d3e07c-89e1-4f70-8e8f-4045f2e66649",
+        "name": "Person 24"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:0416811e-589c-4c63-97c2-b360bfbf67df",
+        "name": "Person 25"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:08a5c0be-f99a-4630-b306-33e12ad18910",
+        "name": null
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:11cfad0d-69a1-4bfd-8f7b-8ac2b0100348",
+        "name": "Person 33"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:374ebe5a-9ef9-4bda-ac03-a513a86cf7b4",
+        "name": "Person 7"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:37e23242-8c8a-4616-b469-11c2c70fa585",
+        "name": "Person 17"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:38e2406f-f946-4d51-8342-a992afecb0c5",
+        "name": "Person 23"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:4c81c41f-68dc-4f04-acd3-e5a34b95b657",
+        "name": "Person 35"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:5408fc8d-3cef-4c40-be36-2e4bd41cdb62",
+        "name": "Person 19"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:611244c0-6c7a-45c9-8e86-c4fa978f18a7",
+        "name": "Person 1"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:6e6944d3-bbf5-404a-a0ae-b4e5833bfa03",
+        "name": "Person 5"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:951179a0-3213-4b34-8523-2575d0dd15d6",
+        "name": null
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:9707d5ae-d216-4b71-87d4-270192a474bb",
+        "name": "Person 15"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:acfc4403-728c-4f7b-8a9f-211e97323268",
+        "name": "Person 11"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:b0cbc92a-2b70-4514-a645-d691876a93a7",
+        "name": "Person 29"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:c1445bf3-3257-421a-8c5b-b389774902b8",
+        "name": "Person 27"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:c30d72c2-71d7-4e96-8303-f311e69f6ada",
+        "name": "Person 31"
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:e6d30f0a-747d-4a2b-9ec2-d776389605fe",
+        "name": null
+      },
+      {
+        "key": "p:4a37fa2d-f2d7-440f-8785-9faeecc3f80c:f9810e12-a918-41dc-8801-920e9271a86f",
+        "name": "Person 9"
+      }
+    ],
+    "cities": [
+      {
+        "key": "ci:038627370174434a",
+        "name": "Place 28"
+      },
+      {
+        "key": "ci:07748d2341006af2",
+        "name": "Place 9"
+      },
+      {
+        "key": "ci:1057305bae5eaabb",
+        "name": "Place 10"
+      },
+      {
+        "key": "ci:13bd7ce06d6d3056",
+        "name": "Place 15"
+      },
+      {
+        "key": "ci:2a62724306b63bb8",
+        "name": "Place 27"
+      },
+      {
+        "key": "ci:2b1c3141dee0ffb6",
+        "name": "Place 18"
+      },
+      {
+        "key": "ci:2ba14c07fe9ff18b",
+        "name": "Place 25"
+      },
+      {
+        "key": "ci:2d428bd88a75b78b",
+        "name": "Place 20"
+      },
+      {
+        "key": "ci:3ee8273e37a8e871",
+        "name": "Place 1"
+      },
+      {
+        "key": "ci:48a83f5659afe529",
+        "name": "Place 11"
+      },
+      {
+        "key": "ci:4a88901794408a71",
+        "name": "Place 14"
+      },
+      {
+        "key": "ci:4d1402d5df7ceee1",
+        "name": "Place 4"
+      },
+      {
+        "key": "ci:56524ff72db2f8ed",
+        "name": "Place 23"
+      },
+      {
+        "key": "ci:5e7b7fc5b53b233f",
+        "name": "Place 26"
+      },
+      {
+        "key": "ci:6a772afc6551f9b6",
+        "name": "Place 16"
+      },
+      {
+        "key": "ci:6d00a6906f07e352",
+        "name": "Place 29"
+      },
+      {
+        "key": "ci:81733a212333c057",
+        "name": "Place 24"
+      },
+      {
+        "key": "ci:96cd2fae671ef88c",
+        "name": "Place 17"
+      },
+      {
+        "key": "ci:a4dd67936b5c1afe",
+        "name": "Place 13"
+      },
+      {
+        "key": "ci:b0ec20bcd55ef909",
+        "name": "Place 2"
+      },
+      {
+        "key": "ci:b2df104e13883b86",
+        "name": "Place 7"
+      },
+      {
+        "key": "ci:b6878b2e03c2aa9b",
+        "name": "Place 21"
+      },
+      {
+        "key": "ci:d98815c6839f6d56",
+        "name": "Place 6"
+      },
+      {
+        "key": "ci:d9de44cc1a8fff5d",
+        "name": "Place 22"
+      },
+      {
+        "key": "ci:d9ebeef6f00f58b3",
+        "name": "Place 19"
+      },
+      {
+        "key": "ci:dbeeb82606571553",
+        "name": "Place 3"
+      },
+      {
+        "key": "ci:ec6f1b64a9fb8b6a",
+        "name": "Place 8"
+      },
+      {
+        "key": "ci:ef633ccf472fb3c6",
+        "name": "Place 5"
+      },
+      {
+        "key": "ci:fc5b3a262c9797f4",
+        "name": "Place 1"
+      }
+    ],
+    "countries": [
+      {
+        "key": "co:7e9e4211d39b91cb",
+        "name": "Country 2"
+      },
+      {
+        "key": "co:92bad36d37705a78",
+        "name": "Country 4"
+      },
+      {
+        "key": "co:c80b34206cfe52ed",
+        "name": "Paÿs Exemple"
+      },
+      {
+        "key": "co:c89afdced11f8856",
+        "name": "Country 3"
+      },
+      {
+        "key": "co:ce67884e31a32677",
+        "name": "Country 1"
+      }
+    ],
+    "cameras": [
+      {
+        "key": "ca:1c9fb4e3887ea2ee",
+        "name": "Dronecorp Air 4"
+      },
+      {
+        "key": "ca:9cb6c43aef966a97",
+        "name": "Phonemaker Phone 11"
+      },
+      {
+        "key": "ca:c14a4911cdaf51a8",
+        "name": "Model Q"
+      },
+      {
+        "key": "ca:d16a27fd112e158d",
+        "name": "ACME Shot 2"
+      },
+      {
+        "key": "ca:da0e86d78b1ff2ac",
+        "name": "Acme Shot 3"
+      },
+      {
+        "key": "ca:e7c471d8affef4ca",
+        "name": "Phonemaker Phone 12 Pro"
+      },
+      {
+        "key": "ca:f475d1e91bb95c3f",
+        "name": "Examplemake Z5"
+      },
+      {
+        "key": "ca:f95b193e7f8bc89d",
+        "name": "Lonemake"
+      }
+    ]
+  }
+}

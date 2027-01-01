@@ -1,0 +1,227 @@
+# A release: the tag v0.1.0 becomes the image 0.1.0, 0.1 and latest for ordinary computers and for ARM. docs/releasing.md
+# says what to do before the tag, and which settings of the repository this needs.
+#
+# Each image is built once, on a machine of its own kind, tested next to a real Immich, and kept as files. Only then does
+# the job `publish` start, after the owner's approval. It sends those same files, and it is the only job that may write.
+#
+# Started by hand it builds and tests the images and stops there.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: May this be released?
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && !github.event.deleted
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # check that the `release` environment exists and requires a reviewer
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      image: ${{ steps.release.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::this commit is not on main"; exit 1; }
+          python3 tools/release.py check "$GITHUB_REF_NAME" --github
+      - if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release.py environment
+      - id: release
+        run: |
+          version=$(python3 tools/release.py version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and test for ${{ matrix.arch }}
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    outputs:
+      amd64: ${{ steps.load.outputs.amd64 }}
+      arm64: ${{ steps.load.outputs.arm64 }}
+    strategy:
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-26.04}
+          - {arch: arm64, runner: ubuntu-26.04-arm}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+          version: latest-known
+          require-checksums: true
+          enable-cache: false # another workflow could have put something in it
+      - run: uv sync --frozen --all-packages
+      - run: uv run python tools/third_party.py check --wheels
+
+      # The image with its provenance (how it was made) and SBOM (what is in it), as files in the layout of a registry.
+      - name: Build
+        env:
+          ARCH: ${{ matrix.arch }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          mkdir -p legal/licences
+          cp LICENSE NOTICE THIRD_PARTY.md legal/licences/
+          docker buildx build -f deploy/Dockerfile --target one --platform "linux/$ARCH" \
+            --build-context legal=legal \
+            --build-arg "VERSION=$VERSION" --build-arg "REVISION=$GITHUB_SHA" \
+            --build-arg "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --provenance mode=max \
+            --sbom generator=docker/buildkit-syft-scanner:stable-1@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430 \
+            --output type=oci,dest=image,tar=false .
+
+      # Docker names the loaded image by the digest of those files, so what is tested here is what `publish` sends.
+      - name: Load those files
+        id: load
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          digest=$(jq -er '.manifests | if length == 1 then .[0].digest else error("not one image") end' image/index.json)
+          echo "$ARCH=$digest" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          tar -C image -c . | docker load
+          docker tag "$digest" starlightbox:test
+          test "$(docker image inspect -f '{{.Id}}' starlightbox:test)" = "$digest"
+          python3 tools/release.py image starlightbox:test
+          docker buildx prune --all --force > /dev/null # room for Immich
+          df -h /
+      - run: uv run python deploy/test-one-container.py --immich v4.0.1 --cores 4
+      - name: Check the saved image files
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ steps.load.outputs.digest }}
+        run: python3 tools/release.py layout image "$ARCH" "$DIGEST"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.arch }}
+          path: image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: [check, build]
+    if: github.event_name == 'push' && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    # Waits until the owner says yes: a rule of this environment in the settings of the repository.
+    environment: release
+    permissions:
+      contents: write # the release and its notes
+      packages: write # the image
+      id-token: write # the signature of the attestation
+      attestations: write # and the place where GitHub keeps it
+      actions: read # re-verify the `release` environment after approval
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          path: images
+          digest-mismatch: error
+      - name: Check again after approval, also on a rerun of just this job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 tools/release.py check "$GITHUB_REF_NAME" --github
+          # A rule can change during the build. Require the owner's recorded approval before signing in.
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e 'any(.[]; .state == "approved" and .user.login == env.GITHUB_REPOSITORY_OWNER
+              and any(.environments[]; .name == "release"))' >/dev/null
+      - name: Sign in to the registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Send the images that were tested, under one name
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.check.outputs.image }}
+          AMD64: ${{ needs.build.outputs.amd64 }}
+          ARM64: ${{ needs.build.outputs.arm64 }}
+          VERSION: ${{ needs.check.outputs.version }}
+        shell: bash
+        run: |
+          names=() images=()
+          for arch in amd64 arm64; do
+            digest=$AMD64
+            if [ "$arch" = arm64 ]; then digest=$ARM64; fi
+            python3 tools/release.py layout "images/image-$arch" "$arch" "$digest"
+            images+=("oci-layout://$PWD/images/image-$arch@$digest")
+          done
+          # Buildx prints the index with a trailing newline in dry-run mode. The digest covers just the index.
+          create=(docker buildx imagetools create --annotation "index:org.opencontainers.image.version=$VERSION")
+          index=$("${create[@]}" --dry-run "${images[@]}")
+          expected="sha256:$(printf '%s' "$index" | sha256sum | cut -d' ' -f1)"
+          tags=$(python3 tools/release.py tags "$IMAGE" "$expected" --github)
+          for tag in $tags; do names+=(--tag "$IMAGE:$tag"); done
+          "${create[@]}" "${names[@]}" --metadata-file published.json "${images[@]}"
+          published=$(jq -er '."containerimage.descriptor".digest' published.json)
+          test "$published" = "$expected"
+          for tag in $tags; do
+            docker buildx imagetools inspect --raw "$IMAGE:$tag" > index.json
+            printf '%s' "$index" | cmp - index.json
+          done
+          echo "digest=$published" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ needs.check.outputs.image }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false # only for organisations
+      - name: The release and its notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.check.outputs.image }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+          TAGS: ${{ steps.publish.outputs.tags }}
+        run: |
+          {
+            python3 tools/release.py notes
+            printf '\n**Image**, for amd64 and arm64: %s:%s\n%s\n' "$IMAGE" "${GITHUB_REF_NAME#v}" "$DIGEST"
+          } > notes.md
+          case " $TAGS " in *' latest '*) latest=true ;; *) latest=false ;; esac
+          # Always stage the first release. For later releases require the exact index without credentials.
+          history=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")
+          flags=(--draft)
+          if ! jq -e '. == [[]]' <<< "$history" >/dev/null; then
+            jq -e 'any(.[][]; .draft == false) and all(.[][]; .draft == false)' <<< "$history" >/dev/null
+            anon=$(mktemp -d)
+            DOCKER_CONFIG="$anon" docker buildx imagetools inspect --raw "$IMAGE:${GITHUB_REF_NAME#v}" > public.json
+            printf '%s  public.json\n' "${DIGEST#sha256:}" | sha256sum --check
+            flags=(--latest="$latest")
+          fi
+          # The two files of the installation go with it: the ones on `main` can be newer than the image.
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md \
+            "${flags[@]}" deploy/immich/docker-compose.override.yml deploy/immich/starlightbox.env.example

@@ -1,0 +1,35 @@
+# Secrets: never in git
+.env
+.env.*
+*.env
+!.env.example
+
+# Data from Immich or the builder: never in git (private data)
+data/
+snapshots/
+cells/
+models/
+*.npy
+*.npz
+*.parquet
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Node / web
+node_modules/
+web/dist/
+.vite/
+
+# Tools
+.cache/
+*.log
+.DS_Store

@@ -1,0 +1,59 @@
+name: Something does not work
+description: The app stops, shows something wrong, or cannot be installed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Please leave out photos, captions, people's names, places, file paths, ids, passwords, API keys
+        and the address of your server. Cover them in a screenshot, or use a screenshot of the settings only.
+
+        Is it a security problem? Do not write it here. Open the **Security** tab and choose **Report a vulnerability**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What did you do, what did you expect, and what did you see?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Starlightbox
+      description: At the bottom of the settings window, or the tag of the image.
+    validations:
+      required: true
+  - type: input
+    id: immich
+    attributes:
+      label: Version of Immich
+      placeholder: v4.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: How many photos, about
+      options: ["fewer than 1,000", "1,000 to 10,000", "10,000 to 50,000", "50,000 to 100,000", "more than 100,000"]
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Computer
+      description: Processor (x86-64 or arm64), memory, and how you run Docker.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >
+        The last lines of `docker compose logs starlightbox`. The app keeps private data out of its log. Please read the lines
+        yourself before you paste them.
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: I read this report again. There is nothing in it from my photos, my server or my passwords.
+          required: true

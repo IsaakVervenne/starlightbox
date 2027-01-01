@@ -1,0 +1,151 @@
+# The app next to a real, empty Immich, installed as deploy/immich/README.md says: with every change that can break that,
+# and each night with the oldest supported and newest releases. Immich changes often, and this says so before the people who use the app do.
+name: Immich
+
+on:
+  pull_request:
+    paths:
+      - 'api/**'
+      - 'builder/**'
+      - 'core/**'
+      - 'deploy/**'
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/immich.yml
+  schedule:
+    # GitHub is busiest at the full hour.
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: immich-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Immich ${{ matrix.immich }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        immich: ${{ fromJSON(github.event_name == 'pull_request' && '["v3.4.3", "v4.0.1"]' || '["v3.3.4", "latest"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+      - run: uv sync --frozen --all-packages
+      - run: |
+          docker build -f deploy/Dockerfile --target one -t starlightbox:test .
+          docker buildx prune --all --force > /dev/null # room for Immich
+      - name: Wait for both images of a new Immich release
+        if: matrix.immich == 'latest'
+        id: newest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh api repos/immich-app/immich/releases/latest |
+            jq -er '.tag_name | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # Immich can announce a release before the images reach GHCR.
+          for service in immich-server immich-machine-learning; do
+            image="ghcr.io/immich-app/$service:$version"
+            docker pull -q "$image" || { sleep 120; docker pull -q "$image"; }
+          done
+      - name: Install it next to Immich and use it
+        env:
+          IMMICH: ${{ steps.newest.outputs.version || matrix.immich }}
+        run: uv run python deploy/test-one-container.py --immich "$IMMICH" --cores 4
+      - if: ${{ !cancelled() }}
+        run: df -h /
+
+  update:
+    name: Update from the previous version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+      - run: uv sync --frozen --all-packages
+      - name: The image of the last release, or the parent commit before the first release
+        id: previous
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          last=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' | sort -Vr | sed -n '1p')
+          if [ -n "$last" ]; then
+            [[ "$last" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+            docker pull --quiet "$image:${last#v}"
+            docker tag "$image:${last#v}" starlightbox:previous
+          elif parent=$(git rev-parse --verify --quiet HEAD^1); then
+            git worktree add --detach ../before "$parent"
+            docker build -f ../before/deploy/Dockerfile --target one --build-arg "REVISION=$parent" \
+              -t starlightbox:previous ../before
+          else
+            echo "::notice::First commit, no previous image exists. Testing the new image alone."
+            exit 0
+          fi
+          echo "image=starlightbox:previous" >> "$GITHUB_OUTPUT"
+      - run: docker build -f deploy/Dockerfile --target one --build-arg "REVISION=$GITHUB_SHA" -t starlightbox:test .
+      - env:
+          PREVIOUS: ${{ steps.previous.outputs.image }}
+        run: uv run python deploy/test-one-container.py --synthetic ${PREVIOUS:+--previous "$PREVIOUS"} --cores 4
+
+  report:
+    name: Say it in an issue
+    needs: [test, update]
+    # Only for the nightly run: a pull request shows its own result.
+    if: ${{ always() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # the one issue below; this job runs no code of the repository
+    steps:
+      - name: Open, update or close the one issue about the nightly test
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ needs.test.result }} ${{ needs.update.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: The nightly Immich test fails
+        run: |
+          # Only an issue this workflow opened itself: anybody can open one with the same title.
+          issues="repos/$GH_REPO/issues"
+          pages=$(gh api "$issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --paginate --slurp)
+          number=$(jq -r '[.[][] | select(.user.login == "github-actions[bot]" and .title == env.TITLE
+            and .pull_request == null) | .number] | first // empty' <<< "$pages")
+          case "$RESULTS" in
+            'success success')
+              if [ -n "$number" ]; then
+                gh issue close "$number" --comment "It passes again: $RUN"
+              fi ;;
+            *cancelled*) echo 'Run cancelled' ;;
+            *failure*)
+              newest=$(gh api repos/immich-app/immich/releases/latest --jq .tag_name || echo unknown)
+              body="The last run that failed: $RUN
+
+          Immich's newest release at that time: $newest. The log of the run says which check failed.
+
+          This issue is updated by each night that fails, and closed by the first one that passes."
+              if [ -n "$number" ]; then
+                gh api "$issues/$number" -X PATCH -f body="$body" --silent
+              else
+                gh issue create --title "$TITLE" --body "$body"
+              fi ;;
+            *) echo "no result to report: $RESULTS" ;;
+          esac

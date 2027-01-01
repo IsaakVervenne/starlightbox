@@ -1,0 +1,114 @@
+/* The search box (components/SearchBox.jsx) in the shell's top bar. The field and the buttons are base.css's .field
+   and .btn; this file only lays them out and colours the status line from tokens. */
+
+.search {
+  padding: var(--sp-4);
+}
+
+.search-row {
+  position: relative;
+  --control-h: 40px;
+  display: flex;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.search-row > svg {
+  position: absolute;
+  left: var(--sp-5);
+  top: calc((var(--control-h) - 19px) / 2);
+  color: var(--c-accent);
+  pointer-events: none;
+}
+
+.search-row .btn {
+  padding-inline: var(--sp-6);
+  font-weight: var(--fw-bold);
+}
+
+.search-field {
+  padding-left: 42px;
+  font-size: var(--fs-md);
+  flex: 1 1 auto;
+}
+
+/* The browser's own clear cross takes no token colour; the "Clear" button does its job. */
+.search-field::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* Empty while there is nothing to say: then it takes no room. It stays in the DOM, so a screen reader hears it.
+   The message wraps in its own column, so "Try again" stays beside it on the right. The left padding lines the text up
+   with the field's (its padding plus its border). */
+.search-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-4) var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Next to "Try again": a one-line message sits on the button's middle. */
+.search-line[data-retry] .search-text {
+  padding-top: calc((var(--control-h) - 1em * var(--lh-body)) / 2);
+}
+
+.search-line[data-tone='muted'] {
+  color: var(--c-text-muted);
+}
+
+.search-line[data-tone='plain'] {
+  color: var(--c-text);
+}
+
+.search-line[data-tone='warning'] .search-text {
+  color: var(--c-warning);
+}
+
+.search-line[data-tone='error'] .search-text {
+  color: var(--c-error);
+}
+
+.search-retry {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  white-space: nowrap;
+}
+
+/* Under a result: "Show matches", then "Previous", "Next" and which hit the view is on. Lined up with the
+   status text; wraps under itself in a narrow box. */
+.search-hits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-5) var(--sp-4) var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.search-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.search-step .btn {
+  gap: var(--sp-2);
+}
+
+.search-pos {
+  min-width: 6ch;
+  padding-left: var(--sp-4);
+  color: var(--c-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

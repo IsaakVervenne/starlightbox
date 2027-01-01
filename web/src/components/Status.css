@@ -1,0 +1,43 @@
+/* "Status" in the settings window (components/Status.jsx): label and value on one line each, sentences under them. */
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.status p,
+.status-rows,
+.status-off {
+  margin: 0;
+}
+
+.status-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.status-rows dt {
+  color: var(--c-text-muted);
+}
+
+.status-rows dd {
+  margin: 0;
+  text-align: right;
+}
+
+.status-off {
+  padding-inline-start: var(--sp-6);
+}
+
+.status-command {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-divider);
+  border-radius: var(--r-1);
+  background: var(--c-surface-sunk);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

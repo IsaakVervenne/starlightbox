@@ -1,0 +1,18 @@
+[project]
+name = "constellation-core"
+dynamic = ["version"]
+description = "SQL asset filter, schema check and snapshot format reader (light dependencies only)."
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/constellation_core/__init__.py"
+
+# Test-only: core's tests check the fixture manifest against docs/specs/manifest.schema.json (snapshot.md §13.1).
+# Never a run-time dependency: the API stays small.
+[dependency-groups]
+dev = ["jsonschema>=4.23"]

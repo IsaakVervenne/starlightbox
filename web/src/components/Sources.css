@@ -1,0 +1,204 @@
+/* "Sources" (components/Sources.jsx) inside the settings window. It uses the window's surface
+   (--c-surface-raised), the base controls (.btn, .field, .badge) and no new token; the pairs are in
+   styles/pairs/settings.js. */
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  min-width: 0;
+  min-height: 100%;
+}
+
+/* Folders and people get the room (their lists are long); types, periods and albums share the third column. */
+.sources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-6) var(--sp-7);
+  align-items: start;
+}
+
+.sources-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+.sources-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.sources-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-md);
+  margin: var(--sp-4) 0;
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+
+.sources-badge {
+  font-weight: 400;
+}
+
+/* A long list scrolls inside its own box, so the window keeps its foot in view. */
+.sources-scroll {
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
+  border-top: 1px solid var(--c-divider);
+  border-bottom: 1px solid var(--c-divider);
+  scrollbar-width: thin;
+}
+
+.sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* One choice: box, name, count. The name may be long (a folder, an album): it wraps instead of pushing the count out. */
+.sources-check {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  min-height: 26px;
+  cursor: pointer;
+}
+
+.sources-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--c-on-fill);
+  cursor: inherit;
+}
+
+.sources-check[data-disabled] {
+  color: var(--c-text-muted);
+  cursor: default;
+}
+
+.sources-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sources-count {
+  flex: none;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* The folder tree: each level indented by its depth, the open/close button before the box. */
+.sources-tree {
+  margin: 0;
+}
+
+.sources-node-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-left: calc(var(--depth, 0) * 18px);
+}
+
+/* 24 px: the smallest target WCAG 2.5.8 allows. */
+.sources-twist {
+  width: 24px;
+  min-height: 24px;
+  border-color: transparent;
+}
+
+.sources-twist-space {
+  flex: none;
+  width: 24px;
+}
+
+.sources-find {
+  width: 100%;
+}
+
+.sources-period {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.sources-date {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.sources-date .field {
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  color-scheme: dark;
+}
+
+.sources-period[data-invalid] .field {
+  border-color: var(--c-error);
+}
+
+.sources-warn {
+  color: var(--c-error);
+  font-size: var(--fs-xs);
+}
+
+.sources-add {
+  align-self: flex-start;
+}
+
+.sources-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--c-error);
+}
+
+.sources-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-divider);
+}
+
+.sources-status {
+  flex: 1 1 260px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.sources-status[data-tone='error'] {
+  color: var(--c-error);
+}
+
+.sources-check:not([data-disabled]):hover {
+  background: var(--c-surface-hover);
+  border-radius: var(--r-1);
+}
+
+.sources-foot {
+  margin-top: auto;
+  position: sticky;
+  bottom: calc(-1 * var(--sp-7));
+  background: var(--c-surface-raised);
+  padding-block: var(--sp-6);
+  margin-bottom: calc(-1 * var(--sp-7));
+}

@@ -1,0 +1,40 @@
+[project]
+name = "constellation-builder"
+dynamic = ["version"]
+description = "Builds snapshots: PCA, UMAP, HDBSCAN, names, cell cache."
+requires-python = ">=3.12,<3.13"
+# Pinned exactly: saved models (pickles of PCA, UMAP and the clusterer) break on upgrades, and the parameters were
+# measured with these versions. Their own dependencies (llvmlite, pynndescent, joblib) are pinned through uv.lock. No
+# pyarrow (the snapshot is plain binaries) and no httpx (the standard library's client is enough for Immich's API).
+dependencies = [
+    "constellation-core",
+    "hdbscan==0.8.44",
+    "numba==0.68.1",
+    "numpy==2.5.5",
+    "pillow==13.0.0",
+    "psycopg==3.3.10",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "umap-learn==0.6.0",
+]
+
+# Test-only: lets pytest and the deploy test scripts run on hosts without Debian's libpq5.
+# Container images build with --no-dev and install Debian's libpq5 instead (with /usr/share/doc/*/copyright).
+[dependency-groups]
+dev = ["psycopg-binary==3.3.10"]
+
+[project.scripts]
+constellation-builder = "constellation_builder.cli:main"
+# The one container next to Immich; `serve` needs constellation-api installed too.
+starlightbox = "constellation_builder.onebox:main"
+
+[tool.uv.sources]
+constellation-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# The version of the app is in one place.
+[tool.hatch.version]
+path = "../core/src/constellation_core/__init__.py"

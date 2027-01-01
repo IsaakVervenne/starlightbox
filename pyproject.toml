@@ -1,0 +1,42 @@
+# The uv workspace root. It is not a package itself: `uv sync --all-packages` installs the three members below.
+[project]
+name = "constellation"
+version = "0" # of nothing: the version of the app is in core/src/constellation_core/__init__.py
+description = "A point cloud of the photo library, built on Immich."
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-only"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-xdist>=3.6",
+    "pyyaml>=6.0",
+    "ruff>=0.8",
+]
+
+[tool.uv.workspace]
+members = ["core", "builder", "api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "core/tests", "builder/tests", "api/tests"]
+# Several members have a tests/ folder; importlib mode keeps same-named test modules from clashing.
+addopts = ["--import-mode=importlib", "-ra"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "SIM", # simplify
+    "C4",  # comprehensions
+    "PTH", # pathlib over os.path
+    "RUF", # ruff's own
+]

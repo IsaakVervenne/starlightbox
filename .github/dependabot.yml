@@ -1,0 +1,40 @@
+# New versions of what this app uses: once a month, one pull request per kind. A version younger than a week waits, so
+# that a bad or stolen release has time to be found. Security fixes do not wait (GitHub sends those apart).
+#
+# After a pull request for `python` or `images`: `uv run python tools/third_party.py write` and commit THIRD_PARTY.md.
+# A new numba, scikit-learn, umap-learn or hdbscan makes every installation draw its map again once.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      actions: {patterns: ['*']}
+
+  - package-ecosystem: uv
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      python: {patterns: ['*']}
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      web: {patterns: ['*']}
+
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      images: {patterns: ['*']}
+    ignore:
+      # Another Python or Node is a change of its own: pyproject.toml, uv.lock and the workflows name them too.
+      - dependency-name: python
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

@@ -1,0 +1,132 @@
+/* The regions of the star map (components/Shell.jsx). Everything is placed on the window, so the page itself never
+   scrolls; each region keeps its content inside its box and a long list scrolls in its own panel. The columns let
+   the pointer through where they are empty, so the canvas between and under them still gets drags and hovers. */
+
+.shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-page);
+}
+
+.shell-canvas,
+.shell-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.shell-canvas {
+  z-index: var(--z-canvas);
+}
+
+.shell-canvas > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* No z-index of its own, so it makes no stacking context and its children take their layer from the shell: the
+   tooltip on top of everything, the labels under the panels. labelLayer.js keeps labels off the
+   panels' boxes; when a box it was given is stale, a label slides under a panel instead of over its controls. */
+.shell-overlay {
+  pointer-events: none;
+}
+
+.shell-overlay > * {
+  z-index: var(--z-overlay);
+}
+
+.shell-overlay > .labels {
+  z-index: var(--z-labels);
+}
+
+.shell-top,
+.shell-left,
+.shell-right {
+  position: absolute;
+  z-index: var(--z-columns);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  pointer-events: none;
+}
+
+/* Between the two columns, centred, at most --w-top wide. */
+.shell-top {
+  top: var(--gutter);
+  left: calc(2 * var(--gutter) + var(--w-left));
+  right: calc(2 * var(--gutter) + var(--w-right));
+  align-items: center;
+}
+
+.shell-top > * {
+  width: 100%;
+  max-width: var(--w-top);
+}
+
+/* Out of the detail panel's way while it is open. */
+.shell[data-detail] .shell-top {
+  right: calc(var(--gutter) + var(--w-detail));
+}
+
+.shell-left {
+  top: var(--gutter);
+  bottom: var(--gutter);
+  left: var(--gutter);
+  width: var(--w-left);
+  gap: 10px;
+}
+
+.shell-right {
+  top: var(--gutter);
+  bottom: var(--gutter);
+  right: var(--gutter);
+  width: var(--w-right);
+}
+
+/* The panel takes the height it needs, up to the room the notices leave. */
+.shell-left-main {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Pinned to the bottom of the column, whatever the panel's height. */
+.shell-notice {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-top: auto;
+  max-height: 40%;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.shell-detail {
+  position: absolute;
+  z-index: var(--z-detail);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--w-detail);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--c-surface-raised);
+  border-left: 1px solid var(--c-divider);
+  box-shadow: var(--panel-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .detail, .settings[open] .settings-box {
+    animation: reveal 160ms ease-out;
+  }
+}
+
+@keyframes reveal {
+  from { transform: translateY(6px); }
+}

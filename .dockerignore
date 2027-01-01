@@ -1,0 +1,16 @@
+# The build context of deploy/Dockerfile: only what it copies. An allowlist, so a local .env or data folder can never
+# end up in an image.
+*
+!pyproject.toml
+!uv.lock
+!core
+!builder
+!api
+!web
+**/__pycache__
+**/.venv
+**/node_modules
+**/dist
+**/tests
+**/*.env
+**/.env*

@@ -1,0 +1,64 @@
+/* Labels on the cloud, moved every frame by components/labelLayer.js.
+
+   A label is text over the star field, so it sits on its own surface (--c-label-bg) that keeps
+   its text readable over a white cluster core too (tokens.test.js checks the pairs): 35 % black was not
+   enough for that. The glow is kept for the edges. */
+
+.labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label-anchor,
+.label-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  visibility: hidden;
+  will-change: transform;
+  padding: 1px 5px;
+  border-radius: var(--r-2);
+  background: var(--c-label-bg);
+  text-shadow:
+    0 0 4px var(--c-page),
+    0 0 8px var(--c-page);
+}
+
+.label-anchor {
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  padding: 2px 6px;
+  border-radius: var(--r-1);
+}
+
+.label-count {
+  margin-left: var(--sp-3);
+  color: var(--c-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.label-count:empty {
+  display: none;
+}
+
+/* Row labels in a margin end at their anchor (labelLayer.js puts them left of it). */
+.label-right {
+  text-align: right;
+}
+
+/* A label with too little room is shortened (labelLayer.js sets its max-width). */
+.label-clip {
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.label-guide {
+  color: var(--c-label-guide);
+  font-variant-numeric: tabular-nums;
+}
