@@ -238,12 +238,12 @@ def test_the_attestations_must_belong_to_the_tested_platform(tmp_path: Path) -> 
         (blobs / name).write_bytes(data)
         return "sha256:" + name
 
-    def layout(subject, *predicates):
+    def layout(subject, *predicates, reference="tested"):
         layers = [{"digest": put({"predicateType": p})} for p in predicates]
         evidence = {
             "platform": {"architecture": "unknown"},
-            "annotations": {"vnd.docker.reference.digest": "tested"},
-            "digest": put({"subject": {"digest": subject}, "layers": layers}),
+            "annotations": {"vnd.docker.reference.digest": reference},
+            "digest": put({"layers": layers} | ({"subject": {"digest": subject}} if subject else {})),
         }
         image = {"platform": {"os": "linux", "architecture": "arm64"}, "digest": "tested"}
         return put({"manifests": [image, evidence]})
@@ -251,7 +251,14 @@ def test_the_attestations_must_belong_to_the_tested_platform(tmp_path: Path) -> 
     kinds = ("https://spdx.dev/Document", "https://slsa.dev/provenance/v1")
     digest = layout("tested", *kinds)
     release.check_layout(tmp_path, "arm64", digest)
-    for bad in (layout("another", *kinds), layout("tested", kinds[0]), layout("tested", kinds[1])):
+    release.check_layout(tmp_path, "arm64", layout(None, *kinds))  # BuildKit on GitHub's machines writes no subject
+    for bad in (
+        layout("another", *kinds),
+        layout("tested", *kinds, reference="another"),
+        layout(None, *kinds, reference="another"),
+        layout("tested", kinds[0]),
+        layout("tested", kinds[1]),
+    ):
         with pytest.raises(release.Refused):
             release.check_layout(tmp_path, "arm64", bad)
     with pytest.raises(release.Refused):

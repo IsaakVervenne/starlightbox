@@ -236,7 +236,12 @@ def check_layout(folder: Path, arch: str, tested: str) -> None:
     image = images[0]["digest"]
     other = next(m for m in manifests if m != images[0])
     attestation = blob(other["digest"])
-    if other["annotations"]["vnd.docker.reference.digest"] != image or attestation["subject"]["digest"] != image:
+    # The index names the image, and the digest of the index is the one that was tested. Newer versions of BuildKit name
+    # the image in the attestations themselves too; the one on GitHub's machines does not.
+    named = {other["annotations"]["vnd.docker.reference.digest"]}
+    if "subject" in attestation:
+        named.add(attestation["subject"]["digest"])
+    if named != {image}:
         raise Refused(f"attestations belong to another image for {arch}")
     kinds = {blob(layer["digest"])["predicateType"] for layer in attestation["layers"]}
     if "https://spdx.dev/Document" not in kinds or not any(k.startswith("https://slsa.dev/provenance/") for k in kinds):
